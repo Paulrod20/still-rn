@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Still",
+    "slug": "still",
+    "version": "1.0.0",
+    "scheme": "still",
+    "platforms": ["ios", "android"],
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
