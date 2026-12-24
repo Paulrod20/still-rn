@@ -16,10 +16,10 @@ Still uses a portrait layout on phones.
 | mutedText | #68766A | Secondary text; verify contrast |
 | hillDeep | #657F69 | Foreground landscape |
 
-Use semantic aliases (background, surface, text, textMuted, primary, onPrimary, border). Check contrast on actual surfaces, including translucent ones; darken muted text if needed. Dark mode is not specified yet; do not invent a final dark palette without review.
+Use semantic color roles for both themes. Check contrast on actual surfaces, including translucent ones. Dark mode uses a warm forest background (`#192820`), deeper sage hills, forest surfaces (`#24382E`), and ivory text. Glass surfaces and the status-bar fade follow the active theme. Still starts in light mode on first launch and remembers the theme selected on the phone.
 
 ## Home screen
-- Lowercase `still.` wordmark, with a small sun icon in the header (theme action is a future decision; avoid a misleading inert control in a release).
+- Lowercase `still.` wordmark and a theme toggle in the header. Show a sun in light mode and a moon in dark mode.
 - Simple SVG landscape: layered rolling sage hills and muted gold sun, with generous negative space.
 - Headline: “There is grace for today.”
 - Supporting copy: “Whatever you're carrying, you don't have to carry it alone.”
@@ -33,7 +33,7 @@ Use semantic aliases (background, surface, text, textMuted, primary, onPrimary, 
 A floating pill above the bottom safe area with actual backdrop blur, translucent tint, subtle highlight/border, restrained shadow, and smoothly animated selected pill. Content scrolls behind it. Use accessible tab semantics, labels and optional haptics. Reserve enough bottom scroll padding for all content to remain reachable. Honor reduced motion. The founder wants the existing Shelved toolbar reproduced as closely as possible; source/recording is pending. Do not finalize animation or exact geometry until reviewed.
 
 ### StatusBarFade
-Let content scroll under the native status bar. Fade it into the page background with a full-width ivory gradient that tapers to transparent just below the top safe-area inset. Keep the native time and icons sharp and readable, keep initial content below the inset, and let touches pass through the overlay. Test Android edge-to-edge behavior and iOS safe areas, including cutouts. Verify that the app stays in portrait on phones.
+Let content scroll under the native status bar. Fade it into the active theme's page background with a full-width gradient that tapers to transparent just below the top safe-area inset. Keep the native time and icons sharp and readable, keep initial content below the inset, and let touches pass through the overlay. Test Android edge-to-edge behavior and iOS safe areas, including cutouts. Verify that the app stays in portrait on phones.
 
 ### Implementation guidance
 Evaluate current Expo SDK blur APIs for the tab bar on both platforms (including any Android blur target requirements). Keep target content and overlay ordering correct. Use a translucent or opaque tint fallback where real blur is unsupported or too expensive; do not misrepresent fallback as real blur. Native Apple Liquid Glass optical effects are not guaranteed cross-platform. Prototype and measure scrolling performance on the founder's Android phone before polishing. Shared components: GlassSurface, GlassTabBar, StatusBarFade, Screen.

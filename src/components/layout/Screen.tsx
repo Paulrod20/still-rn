@@ -5,7 +5,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabBarScroll } from '@/hooks/useTabBarScroll';
-import { colors } from '@/theme/colors';
+import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 import { StatusBarFade } from './StatusBarFade';
@@ -14,6 +14,7 @@ import { tabBarLayout, useTabBarLayout } from './TabBarLayout';
 type ScreenProps = PropsWithChildren<{ minScrollDistance?: number }>;
 
 export function Screen({ children, minScrollDistance = 0 }: ScreenProps) {
+  const { theme: { colors } } = useTheme();
   const insets = useSafeAreaInsets();
   const [viewportHeight, setViewportHeight] = useState(0);
   const { height, setBlurTarget, setCollapsed } = useTabBarLayout();
@@ -38,7 +39,7 @@ export function Screen({ children, minScrollDistance = 0 }: ScreenProps) {
     : undefined;
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Backdrop ref={target} style={styles.screen}>
         <ScrollView
           contentInsetAdjustmentBehavior="never"
@@ -68,5 +69,5 @@ export function Screen({ children, minScrollDistance = 0 }: ScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1 },
 });

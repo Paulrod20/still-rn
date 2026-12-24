@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { colors } from '@/theme/colors';
+import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 export function StatusBarFade({ inset }: { inset: number }) {
+  const { theme: { colors } } = useTheme();
   const [width, setWidth] = useState(0);
   const height = inset + spacing.lg;
   if (inset <= 0) return null;

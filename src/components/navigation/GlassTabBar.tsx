@@ -5,7 +5,7 @@ import { AccessibilityInfo, Animated, I18nManager, Pressable, StyleSheet, Text, 
 import { tabBarLayout, useTabBarLayout } from '@/components/layout/TabBarLayout';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { OutlineIcon, type OutlineIconName } from '@/components/ui/OutlineIcon';
-import { colors, glassColors } from '@/theme/colors';
+import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 const tabIcons: Readonly<Partial<Record<string, OutlineIconName>>> = {
@@ -22,6 +22,7 @@ const iconSize = 20;
 const labelLineHeight = 16;
 
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+  const { theme: { colors, glass } } = useTheme();
   const { blurTarget, collapsed, setHeight } = useTabBarLayout();
   const { width, fontScale } = useWindowDimensions();
   const [reduceMotion, setReduceMotion] = useState(true);
@@ -130,9 +131,9 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
         },
       ]}>
       <Animated.View
-        style={[styles.pill, { width: pillWidth }]}
+        style={[styles.pill, { width: pillWidth, boxShadow: `0 4px 14px ${glass.shadow}` }]}
         onLayout={canCollapse ? undefined : (event) => setHeight?.(event.nativeEvent.layout.height)}>
-        <GlassSurface blurTarget={blurTarget} intensity={65} style={styles.glass} />
+        <GlassSurface blurTarget={blurTarget} intensity={65} style={[styles.glass, { borderColor: glass.highlight }]} />
         <Animated.View
           accessibilityRole="tablist"
           style={[
@@ -146,7 +147,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
           ]}>
           <Animated.View
             pointerEvents="none"
-            style={[styles.selection, { width: itemWidth, transform: [{ translateX: indicatorOffset }] }]}
+            style={[styles.selection, { width: itemWidth, backgroundColor: glass.selection, transform: [{ translateX: indicatorOffset }] }]}
           />
           {state.routes.map((route, index) => {
             const selected = state.index === index;
@@ -172,10 +173,10 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
                       styles.labelClip,
                       { opacity: labelFraction, height: Animated.multiply(labelFraction, labelHeight) },
                     ]}>
-                    <Text numberOfLines={1} style={styles.label}>{label}</Text>
+                    <Text numberOfLines={1} style={[styles.label, { color: colors.text }]}>{label}</Text>
                   </Animated.View>
                 ) : (
-                  <Text style={styles.label}>{label}</Text>
+                  <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
                 )}
               </Pressable>
             );
@@ -193,12 +194,10 @@ const styles = StyleSheet.create({
   pill: {
     padding: tabBarLayout.innerPadding,
     borderRadius: pillRadius,
-    boxShadow: `0 4px 14px ${glassColors.shadow}`,
   },
   glass: {
     borderRadius: pillRadius,
     borderWidth: 1,
-    borderColor: glassColors.highlight,
   },
   track: { flexDirection: 'row' },
   selection: {
@@ -207,7 +206,6 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     borderRadius: pillRadius,
-    backgroundColor: glassColors.selection,
   },
   tab: {
     flex: 1,
@@ -223,7 +221,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: labelLineHeight,
     fontWeight: '600',
-    color: colors.text,
     textAlign: 'center',
   },
   pressed: { opacity: 0.7 },

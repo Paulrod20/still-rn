@@ -1,10 +1,12 @@
 import { Link } from 'expo-router';
+import { useMemo } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
 import { homeCopy } from '@/content/home';
-import { colors, palette } from '@/theme/colors';
+import type { ThemeColors } from '@/theme/colors';
+import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 import { Landscape } from './Landscape';
@@ -12,6 +14,8 @@ import { Landscape } from './Landscape';
 const previewScrollDistance = 128;
 
 export function HomeScreen() {
+  const { mode, theme: { colors }, toggleMode } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { checkIn, devotional } = homeCopy;
 
   return (
@@ -19,7 +23,13 @@ export function HomeScreen() {
       <View style={styles.home}>
         <View style={styles.header}>
           <Text style={styles.wordmark}>{homeCopy.wordmark}</Text>
-          <OutlineIcon name="sun" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onPress={toggleMode}
+            style={({ pressed }) => [styles.themeToggle, pressed && styles.pressed]}>
+            <OutlineIcon name={mode === 'dark' ? 'moon' : 'sun'} />
+          </Pressable>
         </View>
 
         <Landscape />
@@ -63,7 +73,7 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   home: { width: '100%', maxWidth: 560, alignSelf: 'center', gap: spacing.lg },
   header: {
     flexDirection: 'row',
@@ -72,6 +82,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     marginBottom: spacing.md,
   },
+  themeToggle: { minWidth: 48, minHeight: 48, alignItems: 'flex-end', justifyContent: 'center' },
   wordmark: { fontSize: 34, fontWeight: '700', color: colors.text, flexShrink: 1 },
   intro: { gap: spacing.md },
   headline: { fontSize: 30, fontWeight: '600', color: colors.text },
@@ -83,15 +94,15 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   checkInTitle: { fontSize: 21, fontWeight: '600', color: colors.onPrimary },
-  checkInSupporting: { fontSize: 17, color: palette.softSage },
+  checkInSupporting: { fontSize: 17, color: colors.onPrimaryMuted },
   checkInButton: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.onPrimary,
     borderRadius: 16,
     minHeight: 52,
     justifyContent: 'center',
     padding: spacing.md,
   },
-  checkInLabel: { fontSize: 18, fontWeight: '600', color: colors.text, textAlign: 'center' },
+  checkInLabel: { fontSize: 18, fontWeight: '600', color: colors.primary, textAlign: 'center' },
   devotional: {
     backgroundColor: colors.surface,
     borderRadius: 16,
