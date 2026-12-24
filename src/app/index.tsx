@@ -1,1 +1,1 @@
-export { ColorPreview as default } from '@/features/home/ColorPreview';
+export { HomeScreen as default } from '@/features/home/HomeScreen';
