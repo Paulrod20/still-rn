@@ -19,3 +19,11 @@ export const colors = {
   onPrimary: palette.ivory,
   border: palette.softSage,
 } as const;
+
+export const glassColors = {
+  tint: `${palette.ivory}AA`,
+  fallback: `${palette.ivory}F5`,
+  highlight: '#FFFFFFCC',
+  selection: palette.softSage,
+  shadow: `${palette.forest}29`,
+} as const;

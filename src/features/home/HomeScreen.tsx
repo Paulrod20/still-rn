@@ -1,11 +1,12 @@
+import { useRouter, type Href } from 'expo-router';
 import { Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
+import { OutlineIcon } from '@/components/ui/OutlineIcon';
 import { homeCopy } from '@/content/home';
 import { colors, palette } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 
-import { HomeIcon } from './HomeIcon';
 import { Landscape } from './Landscape';
 
 const featureRows = [
@@ -13,11 +14,18 @@ const featureRows = [
   ['prayer', 'journal'],
 ] as const;
 
+const featureRoutes: Partial<Record<keyof typeof homeCopy.features, Href>> = {
+  scripture: '/abide',
+  breathe: '/breathe',
+  journal: '/reflect',
+};
+
 function showFeaturePreview(title: string) {
   Alert.alert(title, homeCopy.previewMessage);
 }
 
 export function HomeScreen() {
+  const router = useRouter();
   const { width, fontScale } = useWindowDimensions();
   const stackTiles = width < 360 || fontScale >= 1.4;
   const { checkIn } = homeCopy;
@@ -27,7 +35,7 @@ export function HomeScreen() {
       <View style={styles.home}>
         <View style={styles.header}>
           <Text style={styles.wordmark}>{homeCopy.wordmark}</Text>
-          <HomeIcon name="sun" />
+          <OutlineIcon name="sun" />
         </View>
 
         <Landscape />
@@ -57,17 +65,24 @@ export function HomeScreen() {
             <View key={row[0]} style={[styles.featureRow, stackTiles && styles.stackedRow]}>
               {row.map((feature) => {
                 const label = homeCopy.features[feature];
+                const route = featureRoutes[feature];
                 return (
                   <Pressable
                     key={feature}
-                    accessibilityRole="button"
-                    onPress={() => showFeaturePreview(label)}
+                    accessibilityRole={route ? 'link' : 'button'}
+                    onPress={() => {
+                      if (route) {
+                        router.navigate(route);
+                      } else {
+                        showFeaturePreview(label);
+                      }
+                    }}
                     style={({ pressed }) => [
                       styles.tile,
                       !stackTiles && styles.tileColumn,
                       pressed && styles.pressed,
                     ]}>
-                    <HomeIcon name={feature} />
+                    <OutlineIcon name={feature} />
                     <Text style={styles.tileLabel}>{label}</Text>
                   </Pressable>
                 );
