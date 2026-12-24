@@ -1,10 +1,11 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, I18nManager, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, I18nManager, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { tabBarLayout, useTabBarLayout } from '@/components/layout/TabBarLayout';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { OutlineIcon, type OutlineIconName } from '@/components/ui/OutlineIcon';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
@@ -25,7 +26,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
   const { theme: { colors, glass } } = useTheme();
   const { blurTarget, collapsed, setHeight } = useTabBarLayout();
   const { width, fontScale } = useWindowDimensions();
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
   const [position] = useState(() => new Animated.Value(state.index));
   const [expansion] = useState(() => new Animated.Value(1));
 
@@ -86,23 +87,6 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
     animation.start();
     return () => animation.stop();
   }, [canCollapse, expansion, isCompact, reduceMotion]);
-
-  useEffect(() => {
-    let active = true;
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((enabled) => {
-        if (active) setReduceMotion(enabled);
-      })
-      .catch(() => {
-        // Keep the reduced-motion default if the preference is unavailable.
-      });
-
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (reduceMotion) {

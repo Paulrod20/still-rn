@@ -20,6 +20,8 @@ Add a gentle optional breathing experience with pause/stop, reduced-motion alter
 ## M4 — Reflect
 Explore local-first prayer/reflection journaling. Decide secure storage, deletion, backup/export and privacy behavior before implementation. Do not assume ordinary local storage is appropriate for sensitive entries. Cloud sync and accounts remain optional and require explicit approval.
 
+Add a private mood calendar with one square per local day. An explicit **Save for today** records the mood for that day. Saving a different mood on the same day updates the square's color and accessible mood label. Preserve earlier days when the user saves a check-in on a new day.
+
 ## M5 — Pilot and release readiness
 Test with consenting users, refine accessibility and performance, review mental-health guidance and Scripture rights, verify name/trademark/store availability, establish privacy policy and store disclosures. Prepare Android and iOS builds (EAS cloud builds if developing on Windows; Apple membership required for App Store distribution). Explore revenue only after learning whether the app helps people.
 

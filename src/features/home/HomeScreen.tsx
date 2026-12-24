@@ -1,22 +1,29 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
+import { checkInCopy, overwhelmedCopy } from '@/content/checkIn';
 import { homeCopy } from '@/content/home';
+import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
 import type { ThemeColors } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
+import { CheckInButton } from './CheckInButton';
 import { Landscape } from './Landscape';
 
 const previewScrollDistance = 128;
 
 export function HomeScreen() {
+  const router = useRouter();
   const { mode, theme: { colors }, toggleMode } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { checkIn, devotional } = homeCopy;
+  const { savedChoice } = useTodayCheckIn();
+  const { checkIn, savedCheckIn, devotional } = homeCopy;
+  const savedMood = checkInCopy.choices.find(({ id }) => id === savedChoice);
+  const verseReference = savedChoice === 'overwhelmed' ? overwhelmedCopy.verse.reference : undefined;
 
   return (
     <Screen minScrollDistance={__DEV__ ? previewScrollDistance : undefined}>
@@ -43,15 +50,17 @@ export function HomeScreen() {
 
         <View style={styles.checkIn}>
           <Text accessibilityRole="header" style={styles.checkInTitle}>
-            {checkIn.title}
+            {savedMood ? savedCheckIn.title : checkIn.title}
           </Text>
-          <Text style={styles.checkInSupporting}>{checkIn.supporting}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => Alert.alert(checkIn.title, homeCopy.previewMessage)}
-            style={({ pressed }) => [styles.checkInButton, pressed && styles.pressed]}>
-            <Text style={styles.checkInLabel}>{checkIn.action}</Text>
-          </Pressable>
+          <Text style={styles.checkInSupporting}>
+            {savedMood ? [savedMood.label, verseReference].filter(Boolean).join(' · ') : checkIn.supporting}
+          </Text>
+          <CheckInButton
+            label={savedMood ? savedCheckIn.action : checkIn.action}
+            onPress={() => router.navigate(
+              savedChoice === 'overwhelmed' ? '/check-in/overwhelmed' : '/check-in',
+            )}
+          />
         </View>
 
         <Link href="/abide" asChild>
@@ -95,14 +104,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   checkInTitle: { fontSize: 21, fontWeight: '600', color: colors.onPrimary },
   checkInSupporting: { fontSize: 17, color: colors.onPrimaryMuted },
-  checkInButton: {
-    backgroundColor: colors.onPrimary,
-    borderRadius: 16,
-    minHeight: 52,
-    justifyContent: 'center',
-    padding: spacing.md,
-  },
-  checkInLabel: { fontSize: 18, fontWeight: '600', color: colors.primary, textAlign: 'center' },
   devotional: {
     backgroundColor: colors.surface,
     borderRadius: 16,

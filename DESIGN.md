@@ -24,6 +24,7 @@ Use semantic color roles for both themes. Check contrast on actual surfaces, inc
 - Headline: “There is grace for today.”
 - Supporting copy: “Whatever you're carrying, you don't have to carry it alone.”
 - Forest check-in card: “How is your heart today?” / “Meet God right where you are.” / ivory CTA “Find a moment of peace”.
+- After an explicit save, the Home card shows “Your check-in today”, the saved mood, and its verse reference when one is available. “Revisit your check-in” reopens it. The user can change the saved mood during the same local day.
 - Keep the check-in as the primary action. Below it, show one devotional preview with a specific title and a short summary that opens Abide. This replaces the four-tile grid in the original reference. Use clearly labeled preview content during development.
 - Floating navigation: Home, Abide, Breathe, Reflect.
 - Typography: clean, readable sans-serif, medium/semibold headings; start with platform system fonts. Font family, exact sizes and spacing are provisional. Suggested spacing scale 4/8/12/16/24/32 and card radii 16–24.
