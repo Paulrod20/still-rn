@@ -9,7 +9,7 @@ The founder approved the warm sage/ivory visual direction in `docs/design/home-r
 | sage | #9EAF96 | Secondary accents, landscape |
 | softSage | #CBD4C0 | Landscape and subtle surfaces |
 | ivory | #F4F1E8 | Main background, inverse button |
-| linen | #E5E8DC | Feature cards |
+| linen | #E5E8DC | Secondary cards |
 | gold | #DCCBA3 | Sun and restrained accents |
 | mutedText | #68766A | Secondary text; verify contrast |
 | hillDeep | #657F69 | Foreground landscape |
@@ -22,7 +22,7 @@ Use semantic aliases (background, surface, text, textMuted, primary, onPrimary, 
 - Headline: “There is grace for today.”
 - Supporting copy: “Whatever you're carrying, you don't have to carry it alone.”
 - Forest check-in card: “How is your heart today?” / “Meet God right where you are.” / ivory CTA “Find a moment of peace”.
-- Two-column feature cards: Daily Scripture, Breathe, Prayer, My journal. Adapt to narrow screens and large text. Route to relevant screens as implemented; unfinished features should be clearly marked in development.
+- Keep the check-in as the primary action. Below it, show one devotional preview with a specific title and a short summary that opens Abide. This replaces the four-tile grid in the original reference. Use clearly labeled preview content during development.
 - Floating navigation: Home, Abide, Breathe, Reflect.
 - Typography: clean, readable sans-serif, medium/semibold headings; start with platform system fonts. Font family, exact sizes and spacing are provisional. Suggested spacing scale 4/8/12/16/24/32 and card radii 16–24.
 

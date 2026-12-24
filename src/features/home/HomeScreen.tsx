@@ -1,5 +1,5 @@
-import { useRouter, type Href } from 'expo-router';
-import { Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Link } from 'expo-router';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
@@ -9,26 +9,8 @@ import { spacing } from '@/theme/spacing';
 
 import { Landscape } from './Landscape';
 
-const featureRows = [
-  ['scripture', 'breathe'],
-  ['prayer', 'journal'],
-] as const;
-
-const featureRoutes: Partial<Record<keyof typeof homeCopy.features, Href>> = {
-  scripture: '/abide',
-  breathe: '/breathe',
-  journal: '/reflect',
-};
-
-function showFeaturePreview(title: string) {
-  Alert.alert(title, homeCopy.previewMessage);
-}
-
 export function HomeScreen() {
-  const router = useRouter();
-  const { width, fontScale } = useWindowDimensions();
-  const stackTiles = width < 360 || fontScale >= 1.4;
-  const { checkIn } = homeCopy;
+  const { checkIn, devotional } = homeCopy;
 
   return (
     <Screen>
@@ -54,42 +36,26 @@ export function HomeScreen() {
           <Text style={styles.checkInSupporting}>{checkIn.supporting}</Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => showFeaturePreview(checkIn.title)}
+            onPress={() => Alert.alert(checkIn.title, homeCopy.previewMessage)}
             style={({ pressed }) => [styles.checkInButton, pressed && styles.pressed]}>
             <Text style={styles.checkInLabel}>{checkIn.action}</Text>
           </Pressable>
         </View>
 
-        <View style={styles.featureGrid}>
-          {featureRows.map((row) => (
-            <View key={row[0]} style={[styles.featureRow, stackTiles && styles.stackedRow]}>
-              {row.map((feature) => {
-                const label = homeCopy.features[feature];
-                const route = featureRoutes[feature];
-                return (
-                  <Pressable
-                    key={feature}
-                    accessibilityRole={route ? 'link' : 'button'}
-                    onPress={() => {
-                      if (route) {
-                        router.navigate(route);
-                      } else {
-                        showFeaturePreview(label);
-                      }
-                    }}
-                    style={({ pressed }) => [
-                      styles.tile,
-                      !stackTiles && styles.tileColumn,
-                      pressed && styles.pressed,
-                    ]}>
-                    <OutlineIcon name={feature} />
-                    <Text style={styles.tileLabel}>{label}</Text>
-                  </Pressable>
-                );
-              })}
+        <Link href="/abide" asChild>
+          <Pressable
+            accessibilityRole="link"
+            accessibilityHint={devotional.accessibilityHint}
+            style={({ pressed }) => [styles.devotional, pressed && styles.pressed]}>
+            <View style={styles.devotionalHeader}>
+              <OutlineIcon name="scripture" size={20} />
+              <Text style={styles.devotionalLabel}>{devotional.label}</Text>
+              <OutlineIcon name="chevron" size={16} />
             </View>
-          ))}
-        </View>
+            <Text style={styles.devotionalTitle}>{devotional.title}</Text>
+            <Text style={styles.devotionalSummary}>{devotional.summary}</Text>
+          </Pressable>
+        </Link>
       </View>
     </Screen>
   );
@@ -124,18 +90,15 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   checkInLabel: { fontSize: 18, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  featureGrid: { gap: spacing.sm },
-  featureRow: { flexDirection: 'row', gap: spacing.sm },
-  stackedRow: { flexDirection: 'column' },
-  tile: {
+  devotional: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    minHeight: 82,
-    padding: spacing.md,
+    padding: spacing.lg,
     gap: spacing.sm,
-    justifyContent: 'center',
   },
-  tileColumn: { flex: 1 },
-  tileLabel: { fontSize: 16, fontWeight: '600', color: colors.text },
+  devotionalHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  devotionalLabel: { fontSize: 14, fontWeight: '600', color: colors.textMuted, flex: 1 },
+  devotionalTitle: { fontSize: 20, fontWeight: '600', color: colors.text },
+  devotionalSummary: { fontSize: 16, color: colors.textMuted },
   pressed: { opacity: 0.72 },
 });

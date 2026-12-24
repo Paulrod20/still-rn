@@ -5,7 +5,7 @@ All milestones after the first are proposals, not deadlines. Keep the scope smal
 ## M1 — Foundation and home screen (start here)
 - Inspect the repository and propose a compatible Expo/TypeScript/Expo Router scaffold.
 - Establish shared tokens, reusable Screen layout and SVG landscape.
-- Recreate the approved home reference and add four tab routes with clearly labeled development placeholders.
+- Build the approved Home layout in DESIGN.md and add four tab routes with clearly labeled development placeholders.
 - Prototype GlassTabBar and GlassStatusBar with real blur where supported, safe-area handling and readable fallbacks. Review Shelved source when supplied before finalizing exact toolbar fidelity.
 - Run type checks/lint and available tests. Verify on physical Android; verify iOS on a physical device when available. Check scrolling, safe areas, font scaling, reduced motion and navigation.
 
