@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
-import { checkInCopy, overwhelmedCopy } from '@/content/checkIn';
+import { checkInCopy, checkInResponses } from '@/content/checkIn';
 import { homeCopy } from '@/content/home';
 import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
 import type { ThemeColors } from '@/theme/colors';
@@ -23,7 +23,9 @@ export function HomeScreen() {
   const { savedChoice } = useTodayCheckIn();
   const { checkIn, savedCheckIn, devotional } = homeCopy;
   const savedMood = checkInCopy.choices.find(({ id }) => id === savedChoice);
-  const verseReference = savedChoice === 'overwhelmed' ? overwhelmedCopy.verse.reference : undefined;
+  const savedSummary = savedMood
+    ? `${savedMood.label} · ${checkInResponses[savedMood.id].verse.reference}`
+    : checkIn.supporting;
 
   return (
     <Screen minScrollDistance={__DEV__ ? previewScrollDistance : undefined}>
@@ -53,12 +55,12 @@ export function HomeScreen() {
             {savedMood ? savedCheckIn.title : checkIn.title}
           </Text>
           <Text style={styles.checkInSupporting}>
-            {savedMood ? [savedMood.label, verseReference].filter(Boolean).join(' · ') : checkIn.supporting}
+            {savedSummary}
           </Text>
           <CheckInButton
             label={savedMood ? savedCheckIn.action : checkIn.action}
             onPress={() => router.navigate(
-              savedChoice === 'overwhelmed' ? '/check-in/overwhelmed' : '/check-in',
+              savedChoice ? { pathname: '/check-in/[mood]', params: { mood: savedChoice } } : '/check-in',
             )}
           />
         </View>

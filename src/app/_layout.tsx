@@ -25,7 +25,7 @@ function AppNavigator() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="check-in/index" />
-        <Stack.Screen name="check-in/overwhelmed" />
+        <Stack.Screen name="check-in/[mood]" />
       </Stack>
     </NavigationThemeProvider>
   );

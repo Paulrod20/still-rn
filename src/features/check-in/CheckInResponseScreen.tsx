@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { overwhelmedCopy, saveTodayCopy } from '@/content/checkIn';
+import { checkInResponses, responseCopy, saveTodayCopy, type CheckInChoice } from '@/content/checkIn';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
@@ -9,14 +9,19 @@ import { CheckInPage } from './CheckInPage';
 import { SaveToday } from './SaveToday';
 import { useTodayCheckIn } from './TodayCheckInProvider';
 
-export function OverwhelmedScreen({ onBack }: { onBack: () => void }) {
+type CheckInResponseScreenProps = {
+  choice: CheckInChoice;
+  onBack: () => void;
+};
+
+export function CheckInResponseScreen({ choice, onBack }: CheckInResponseScreenProps) {
   const { theme: { colors } } = useTheme();
   const { savedChoice } = useTodayCheckIn();
   const [showPrayer, setShowPrayer] = useState(false);
-  const { backLabel, title, encouragement, verse, prayer } = overwhelmedCopy;
+  const { title, encouragement, verse, prayer } = checkInResponses[choice];
 
   return (
-    <CheckInPage backLabel={backLabel} onBack={onBack}>
+    <CheckInPage backLabel={responseCopy.backLabel} onBack={onBack}>
       <View style={styles.intro}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
         <Text style={[styles.body, { color: colors.textMuted }]}>{encouragement}</Text>
@@ -24,7 +29,7 @@ export function OverwhelmedScreen({ onBack }: { onBack: () => void }) {
 
       <View style={[styles.verseCard, { backgroundColor: colors.surface }]}>
         <Text style={[styles.verse, { color: colors.text }]}>“{verse.text}”</Text>
-        <Text style={[styles.reference, { color: colors.textMuted }]}>{verse.reference} ({verse.translation})</Text>
+        <Text style={[styles.reference, { color: colors.textMuted }]}>{verse.reference} ({responseCopy.translation})</Text>
       </View>
 
       <View style={styles.prayerSection}>
@@ -38,15 +43,15 @@ export function OverwhelmedScreen({ onBack }: { onBack: () => void }) {
             pressed && styles.pressed,
           ]}>
           <Text style={[styles.prayerLabel, { color: colors.text }]}>
-            {showPrayer ? prayer.hide : prayer.show}
+            {showPrayer ? responseCopy.hidePrayer : responseCopy.showPrayer}
           </Text>
         </Pressable>
-        {showPrayer && <Text style={[styles.body, { color: colors.textMuted }]}>{prayer.text}</Text>}
+        {showPrayer && <Text style={[styles.body, { color: colors.textMuted }]}>{prayer}</Text>}
       </View>
 
       <View style={styles.actions}>
-        <SaveToday choice="overwhelmed" />
-        {savedChoice === 'overwhelmed' && (
+        <SaveToday choice={choice} />
+        {savedChoice === choice && (
           <Pressable
             accessibilityRole="button"
             onPress={onBack}

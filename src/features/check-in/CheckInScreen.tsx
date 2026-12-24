@@ -6,15 +6,14 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 import { CheckInPage } from './CheckInPage';
-import { SaveToday } from './SaveToday';
 import { useTodayCheckIn } from './TodayCheckInProvider';
 
 type CheckInScreenProps = {
   onBack: () => void;
-  onOverwhelmed: () => void;
+  onChoose: (choice: CheckInChoice) => void;
 };
 
-export function CheckInScreen({ onBack, onOverwhelmed }: CheckInScreenProps) {
+export function CheckInScreen({ onBack, onChoose }: CheckInScreenProps) {
   const { theme: { colors } } = useTheme();
   const { savedChoice } = useTodayCheckIn();
   const [selectedChoice, setSelectedChoice] = useState<CheckInChoice | null>(null);
@@ -41,7 +40,7 @@ export function CheckInScreen({ onBack, onOverwhelmed }: CheckInScreenProps) {
               accessibilityState={{ checked: selected }}
               onPress={() => {
                 setSelectedChoice(id);
-                if (id === 'overwhelmed') onOverwhelmed();
+                onChoose(id);
               }}
               style={({ pressed }) => [
                 styles.choice,
@@ -56,8 +55,6 @@ export function CheckInScreen({ onBack, onOverwhelmed }: CheckInScreenProps) {
           );
         })}
       </View>
-
-      {choice && choice !== 'overwhelmed' && <SaveToday key={choice} choice={choice} />}
     </CheckInPage>
   );
 }

@@ -14,6 +14,8 @@ export default function CheckInRoute() {
   }
 
   return (
-    <CheckInScreen onBack={returnHome} onOverwhelmed={() => router.navigate('/check-in/overwhelmed')} />
+    <CheckInScreen
+      onBack={returnHome}
+      onChoose={(mood) => router.navigate({ pathname: '/check-in/[mood]', params: { mood } })} />
   );
 }
