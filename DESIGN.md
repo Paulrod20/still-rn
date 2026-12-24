@@ -2,6 +2,8 @@
 
 The founder approved the warm sage/ivory visual direction in `docs/design/home-reference.jpg`. Recreate the app area, not the surrounding ChatGPT interface or system chrome in the screenshot.
 
+Still uses a portrait layout on phones.
+
 ## Palette (original concept tokens)
 | Token | Hex | Role |
 |---|---|---|
@@ -30,11 +32,11 @@ Use semantic aliases (background, surface, text, textMuted, primary, onPrimary, 
 ### GlassTabBar
 A floating pill above the bottom safe area with actual backdrop blur, translucent tint, subtle highlight/border, restrained shadow, and smoothly animated selected pill. Content scrolls behind it. Use accessible tab semantics, labels and optional haptics. Reserve enough bottom scroll padding for all content to remain reachable. Honor reduced motion. The founder wants the existing Shelved toolbar reproduced as closely as possible; source/recording is pending. Do not finalize animation or exact geometry until reviewed.
 
-### GlassStatusBar
-Render edge-to-edge content behind a blur overlay sized from the top safe-area inset. System time/icons remain sharp and readable; only the app content underneath is blurred. Ensure initial content is not obscured, allow scrolling beneath the overlay, and avoid intercepting touches. Configure system icon appearance for contrast. Test Android edge-to-edge behavior and iOS safe areas, including cutouts and rotation.
+### StatusBarFade
+Let content scroll under the native status bar. Fade it into the page background with a full-width ivory gradient that tapers to transparent just below the top safe-area inset. Keep the native time and icons sharp and readable, keep initial content below the inset, and let touches pass through the overlay. Test Android edge-to-edge behavior and iOS safe areas, including cutouts. Verify that the app stays in portrait on phones.
 
 ### Implementation guidance
-Evaluate current Expo SDK blur APIs on both platforms (including any Android blur target requirements). Keep target content and overlay ordering correct. Use a translucent or opaque tint fallback where real blur is unsupported or too expensive; do not misrepresent fallback as real blur. Native Apple Liquid Glass optical effects are not guaranteed cross-platform. Prototype and measure scrolling performance on the founder's Android phone before polishing. Shared components: GlassSurface, GlassTabBar, GlassStatusBar, Screen.
+Evaluate current Expo SDK blur APIs for the tab bar on both platforms (including any Android blur target requirements). Keep target content and overlay ordering correct. Use a translucent or opaque tint fallback where real blur is unsupported or too expensive; do not misrepresent fallback as real blur. Native Apple Liquid Glass optical effects are not guaranteed cross-platform. Prototype and measure scrolling performance on the founder's Android phone before polishing. Shared components: GlassSurface, GlassTabBar, StatusBarFade, Screen.
 
 ## Accessibility and tone
 Readable contrast, scalable text, generous touch targets (aim for 48 dp), screen reader labels, reduced motion, no forced animations, and no flashing. Calm, empathetic copy without guilt or medical promises. Keep the UI uncluttered.

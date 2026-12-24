@@ -6,10 +6,10 @@ All milestones after the first are proposals, not deadlines. Keep the scope smal
 - Inspect the repository and propose a compatible Expo/TypeScript/Expo Router scaffold.
 - Establish shared tokens, reusable Screen layout and SVG landscape.
 - Build the approved Home layout in DESIGN.md and add four tab routes with clearly labeled development placeholders.
-- Prototype GlassTabBar and GlassStatusBar with real blur where supported, safe-area handling and readable fallbacks. Review Shelved source when supplied before finalizing exact toolbar fidelity.
+- Prototype GlassTabBar with real blur where supported and readable fallbacks. Add an edge-to-edge StatusBarFade with safe-area handling. Review Shelved source when supplied before finalizing exact toolbar fidelity.
 - Run type checks/lint and available tests. Verify on physical Android; verify iOS on a physical device when available. Check scrolling, safe areas, font scaling, reduced motion and navigation.
 
-**Done when:** the app launches on the founder's phone, the home matches the approved direction, tabs navigate, content scrolls behind both glass regions without being hidden, and limitations/test results are documented. No backend or account flow.
+**Done when:** the app launches on the founder's phone, the home matches the approved direction, tabs navigate, content scrolls beneath the status-bar fade and floating tab bar while remaining reachable, and limitations/test results are documented. No backend or account flow.
 
 ## M2 — Be Still
 Build the home check-in flow with five proposed states: anxious, overwhelmed, distant from God, ashamed, needing encouragement. Provide a short curated response with Scripture, optional prayer and optional grounding. No AI-generated counseling. Keep content offline and review theological accuracy, licensing and safety before release.

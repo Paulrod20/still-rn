@@ -14,7 +14,7 @@ Read VISION.md, DESIGN.md, ROADMAP.md and docs/design/home-reference.jpg before 
 - Prefer simple, readable components and typed props; avoid premature abstractions, unnecessary dependencies and `any`.
 - Keep route files thin; separate reusable UI, theme, and content. Suggested directories: app/ (or src/app/ per template), src/components/{navigation,layout,ui}, src/theme, src/content. Adapt to the chosen Expo template rather than duplicating route roots.
 - Use semantic design tokens; avoid scattering hardcoded colors. Use accessible labels, selected states, touch targets, font scaling and reduced-motion support.
-- Shared components: GlassSurface, GlassTabBar, GlassStatusBar and Screen. Account for safe-area insets, scrolling, keyboard and platform differences. Avoid expensive blur layers and ensure readable fallbacks.
+- Shared components: GlassSurface, GlassTabBar, StatusBarFade and Screen. Account for safe-area insets, scrolling, keyboard and platform differences. Avoid expensive blur layers and ensure readable fallbacks.
 - Do not claim pixel-identical Liquid Glass on Android. Inspect the founder's Shelved toolbar source or recording before attempting exact parity; it has not been supplied yet.
 - Never put secrets in source control. Do not log journal entries, prayers or emotional check-ins. Do not add telemetry without explicit approval.
 - Keep Scripture and devotional content separate from UI. Verify translation permissions and content accuracy before distribution; use clearly labeled placeholders until approved.

@@ -9,11 +9,13 @@ import { spacing } from '@/theme/spacing';
 
 import { Landscape } from './Landscape';
 
+const previewScrollDistance = 128;
+
 export function HomeScreen() {
   const { checkIn, devotional } = homeCopy;
 
   return (
-    <Screen>
+    <Screen minScrollDistance={__DEV__ ? previewScrollDistance : undefined}>
       <View style={styles.home}>
         <View style={styles.header}>
           <Text style={styles.wordmark}>{homeCopy.wordmark}</Text>

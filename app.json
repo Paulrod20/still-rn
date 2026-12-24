@@ -4,6 +4,7 @@
     "slug": "still",
     "version": "1.0.0",
     "scheme": "still",
+    "orientation": "portrait",
     "platforms": ["ios", "android"],
     "plugins": ["expo-router"],
     "experiments": {
