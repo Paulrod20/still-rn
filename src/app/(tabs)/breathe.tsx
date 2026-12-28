@@ -1,5 +1,1 @@
-import { TabPlaceholder } from '@/components/layout/TabPlaceholder';
-
-export default function BreatheRoute() {
-  return <TabPlaceholder title="Breathe" />;
-}
+export { BreatheScreen as default } from '@/features/breathe/BreatheScreen';
