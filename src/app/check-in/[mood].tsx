@@ -15,6 +15,7 @@ export default function CheckInResponseRoute() {
       key={choice.id}
       choice={choice.id}
       onBack={() => router.dismissTo('/check-in')}
+      onHome={() => router.dismissTo('/')}
     />
   );
 }

@@ -12,9 +12,10 @@ import { useTodayCheckIn } from './TodayCheckInProvider';
 type CheckInResponseScreenProps = {
   choice: CheckInChoice;
   onBack: () => void;
+  onHome: () => void;
 };
 
-export function CheckInResponseScreen({ choice, onBack }: CheckInResponseScreenProps) {
+export function CheckInResponseScreen({ choice, onBack, onHome }: CheckInResponseScreenProps) {
   const { theme: { colors } } = useTheme();
   const { savedChoice } = useTodayCheckIn();
   const [showPrayer, setShowPrayer] = useState(false);
@@ -50,7 +51,7 @@ export function CheckInResponseScreen({ choice, onBack }: CheckInResponseScreenP
       </View>
 
       <View style={styles.actions}>
-        <SaveToday choice={choice} />
+        <SaveToday choice={choice} onHome={onHome} />
         {savedChoice === choice && (
           <Pressable
             accessibilityRole="button"

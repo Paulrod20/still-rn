@@ -1,7 +1,6 @@
 export const checkInCopy = {
   title: 'How is your heart today?',
   instruction: 'Choose what feels closest right now.',
-  back: 'Back',
   backLabel: 'Back to Home',
   choices: [
     { id: 'anxious', label: 'Anxious' },
@@ -80,6 +79,7 @@ export const saveTodayCopy = {
   action: 'Save for today',
   saving: 'Saving…',
   saved: 'Saved for today',
+  home: 'Back to Home',
   error: 'Your check-in could not be saved. Please try again.',
   change: 'Change mood',
 } as const;

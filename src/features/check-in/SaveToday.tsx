@@ -7,41 +7,39 @@ import { spacing } from '@/theme/spacing';
 
 import { useTodayCheckIn } from './TodayCheckInProvider';
 
-export function SaveToday({ choice }: { choice: CheckInChoice }) {
+export function SaveToday({ choice, onHome }: { choice: CheckInChoice; onHome: () => void }) {
   const { theme: { colors } } = useTheme();
   const { savedChoice, canSave, saving, saveToday } = useTodayCheckIn();
   const [failed, setFailed] = useState(false);
+  const isSaved = savedChoice === choice;
+  const disabled = !isSaved && !canSave;
+  const label = isSaved ? saveTodayCopy.home : saving ? saveTodayCopy.saving : saveTodayCopy.action;
 
   async function save() {
     setFailed(false);
     setFailed(!(await saveToday(choice)));
   }
 
-  if (savedChoice === choice) {
-    return (
-      <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.textMuted }]}>
-        {saveTodayCopy.saved}
-      </Text>
-    );
-  }
-
   return (
     <View style={styles.actions}>
+      {isSaved && (
+        <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.textMuted }]}>
+          {saveTodayCopy.saved}
+        </Text>
+      )}
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: !canSave, busy: saving }}
-        disabled={!canSave}
-        onPress={save}
+        accessibilityState={{ disabled, busy: !isSaved && saving }}
+        disabled={disabled}
+        onPress={isSaved ? onHome : save}
         style={({ pressed }) => [
           styles.button,
           { backgroundColor: colors.primary },
-          (!canSave || pressed) && styles.inactive,
+          (disabled || pressed) && styles.inactive,
         ]}>
-        <Text style={[styles.label, { color: colors.onPrimary }]}>
-          {saving ? saveTodayCopy.saving : saveTodayCopy.action}
-        </Text>
+        <Text style={[styles.label, { color: colors.onPrimary }]}>{label}</Text>
       </Pressable>
-      {failed && (
+      {failed && !isSaved && (
         <Text accessibilityRole="alert" style={[styles.status, { color: colors.textMuted }]}>
           {saveTodayCopy.error}
         </Text>

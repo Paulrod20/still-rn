@@ -3,9 +3,11 @@ import { AppState } from 'react-native';
 
 import type { CheckInChoice } from '@/content/checkIn';
 
-import { localDay, readCheckIn, writeCheckIn, type DailyCheckIn } from './todayCheckInStore';
+import { localDay, readCheckIn, writeCheckIn, type DailyCheckIn } from './checkInStore';
 
 type TodayCheckIn = {
+  day: string;
+  loaded: boolean;
   savedChoice: CheckInChoice | null;
   canSave: boolean;
   saving: boolean;
@@ -20,9 +22,9 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const writeInFlight = useRef(false);
+  const completedWrites = useRef(0);
 
   useEffect(() => {
-    let active = true;
     let midnightTimer: ReturnType<typeof setTimeout>;
 
     function refreshDay() {
@@ -37,23 +39,28 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') refreshDay();
     });
-    readCheckIn()
+    return () => {
+      clearTimeout(midnightTimer);
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const writesAtStart = completedWrites.current;
+    readCheckIn(day)
       .then((storedEntry) => {
-        if (active) setEntry(storedEntry);
+        if (active && completedWrites.current === writesAtStart) setEntry(storedEntry);
       })
       .catch(() => {
-        // Keep the check-in available if secure storage cannot be read.
+        // A failed read does not replace the current in-memory entry.
       })
       .finally(() => {
         if (active) setLoaded(true);
       });
 
-    return () => {
-      active = false;
-      clearTimeout(midnightTimer);
-      subscription.remove();
-    };
-  }, []);
+    return () => { active = false; };
+  }, [day]);
 
   async function saveToday(choice: CheckInChoice) {
     if (!loaded || writeInFlight.current) return false;
@@ -63,6 +70,7 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
     const nextEntry = { day: localDay(new Date()), choice };
     try {
       await writeCheckIn(nextEntry);
+      completedWrites.current += 1;
       setEntry(nextEntry);
       setDay(localDay(new Date()));
       return true;
@@ -76,6 +84,8 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
 
   return (
     <TodayCheckInContext.Provider value={{
+      day,
+      loaded,
       savedChoice: entry?.day === day ? entry.choice : null,
       canSave: loaded && !saving,
       saving,

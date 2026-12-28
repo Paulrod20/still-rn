@@ -29,6 +29,10 @@ Use semantic color roles for both themes. Check contrast on actual surfaces, inc
 - Floating navigation: Home, Abide, Breathe, Reflect.
 - Typography: clean, readable sans-serif, medium/semibold headings; start with platform system fonts. Font family, exact sizes and spacing are provisional. Suggested spacing scale 4/8/12/16/24/32 and card radii 16–24.
 
+## Reflect
+
+Place the monthly mood calendar directly below the Reflect heading. Display one colored square per day. Label the colors, and show the mood and verse when a saved day is selected. Changes to today’s mood update the existing square. Below the calendar, show up to five recent check-ins from the last 90 days. Include the date, mood, and verse reference. Tapping an entry reveals its full verse in place.
+
 ## Required signature UI
 ### GlassTabBar
 A floating pill above the bottom safe area with actual backdrop blur, translucent tint, subtle highlight/border, restrained shadow, and smoothly animated selected pill. Content scrolls behind it. Use accessible tab semantics, labels and optional haptics. Reserve enough bottom scroll padding for all content to remain reachable. Honor reduced motion. The founder wants the existing Shelved toolbar reproduced as closely as possible; source/recording is pending. Do not finalize animation or exact geometry until reviewed.
