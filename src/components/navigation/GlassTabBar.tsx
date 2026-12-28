@@ -11,7 +11,7 @@ import { spacing } from '@/theme/spacing';
 
 const tabIcons: Readonly<Partial<Record<string, OutlineIconName>>> = {
   index: 'home',
-  abide: 'scripture',
+  scripture: 'scripture',
   breathe: 'breathe',
   reflect: 'journal',
 };

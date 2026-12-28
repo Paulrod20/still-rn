@@ -11,10 +11,4 @@ export const homeCopy = {
     title: 'Your check-in today',
     action: 'Revisit your check-in',
   },
-  devotional: {
-    label: 'Devotional preview',
-    title: 'When today feels heavy',
-    summary: "A reflection on bringing what's weighing on you to God.",
-    accessibilityHint: 'Opens Abide',
-  },
 } as const;

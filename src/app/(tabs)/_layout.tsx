@@ -14,7 +14,7 @@ export default function TabLayout() {
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
         tabBar={(props) => <GlassTabBar {...props} />}>
         <Tabs.Screen name="index" options={{ title: 'Home' }} />
-        <Tabs.Screen name="abide" options={{ title: 'Abide' }} />
+        <Tabs.Screen name="scripture" options={{ title: 'Scripture' }} />
         <Tabs.Screen name="breathe" options={{ title: 'Breathe' }} />
         <Tabs.Screen name="reflect" options={{ title: 'Reflect' }} />
       </Tabs>

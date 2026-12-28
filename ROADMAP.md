@@ -14,7 +14,7 @@ All milestones after the first are proposals, not deadlines. Keep the scope smal
 ## M2 — Be Still
 Build the home check-in flow with five proposed states: anxious, overwhelmed, distant from God, ashamed, needing encouragement. Provide a short curated response with Scripture, optional prayer and optional grounding. No AI-generated counseling. Keep content offline and review theological accuracy, licensing and safety before release.
 
-## M3 — Breathe and Abide
+## M3 — Breathe and Scripture
 Add a gentle optional breathing experience with pause/stop, reduced-motion alternatives and no required breath holds. Add a small curated devotional library with Scripture context and practical reflection. No streaks or pressure.
 
 ## M4 — Reflect

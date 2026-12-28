@@ -14,11 +14,11 @@ Start with Christians seeking gentle, Scripture-centered support during difficul
 
 ## Experience pillars
 - **Be Still:** immediate emotional check-in and short, relevant encouragement, prayer and optional grounding.
-- **Abide:** approachable Scripture-centered devotionals with context and practical reflection.
+- **Scripture:** approachable Scripture-centered devotionals with context and practical reflection.
 - **Breathe:** optional gentle guided breathing with Scripture or prayer; allow stopping or skipping at any time.
 - **Reflect:** private prayer and reflection journal, planned for a later milestone.
 
-Home is the entry point; the proposed four tabs are Home, Abide, Breathe and Reflect. The check-in is a prominent Home action rather than a fifth tab.
+Home is the entry point; the proposed four tabs are Home, Scripture, Breathe and Reflect. The check-in is a prominent Home action rather than a fifth tab.
 
 ## Principles
 - Grace over performance: no streaks, guilt, spiritual scores or manipulative engagement.

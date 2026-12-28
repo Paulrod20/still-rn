@@ -1,4 +1,4 @@
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -6,7 +6,9 @@ import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
 import { checkInCopy, checkInResponses } from '@/content/checkIn';
 import { homeCopy } from '@/content/home';
+import { scriptureCopy } from '@/content/scripture';
 import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
+import { DevotionalCard } from '@/features/scripture/DevotionalCard';
 import type { ThemeColors } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
@@ -21,7 +23,7 @@ export function HomeScreen() {
   const { mode, theme: { colors }, toggleMode } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { savedChoice } = useTodayCheckIn();
-  const { checkIn, savedCheckIn, devotional } = homeCopy;
+  const { checkIn, savedCheckIn } = homeCopy;
   const savedMood = checkInCopy.choices.find(({ id }) => id === savedChoice);
   const savedSummary = savedMood
     ? `${savedMood.label} · ${checkInResponses[savedMood.id].verse.reference}`
@@ -65,20 +67,10 @@ export function HomeScreen() {
           />
         </View>
 
-        <Link href="/abide" asChild>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityHint={devotional.accessibilityHint}
-            style={({ pressed }) => [styles.devotional, pressed && styles.pressed]}>
-            <View style={styles.devotionalHeader}>
-              <OutlineIcon name="scripture" size={20} />
-              <Text style={styles.devotionalLabel}>{devotional.label}</Text>
-              <OutlineIcon name="chevron" size={16} />
-            </View>
-            <Text style={styles.devotionalTitle}>{devotional.title}</Text>
-            <Text style={styles.devotionalSummary}>{devotional.summary}</Text>
-          </Pressable>
-        </Link>
+        <DevotionalCard
+          label={scriptureCopy.preview}
+          onPress={() => router.navigate('/scripture/when-today-feels-heavy')}
+        />
       </View>
     </Screen>
   );
@@ -106,15 +98,5 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   checkInTitle: { fontSize: 21, fontWeight: '600', color: colors.onPrimary },
   checkInSupporting: { fontSize: 17, color: colors.onPrimaryMuted },
-  devotional: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  devotionalHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  devotionalLabel: { fontSize: 14, fontWeight: '600', color: colors.textMuted, flex: 1 },
-  devotionalTitle: { fontSize: 20, fontWeight: '600', color: colors.text },
-  devotionalSummary: { fontSize: 16, color: colors.textMuted },
   pressed: { opacity: 0.72 },
 });
