@@ -11,6 +11,7 @@ export const breatheCopy = {
   pause: 'Pause',
   resume: 'Resume',
   stop: 'Stop',
+  backToCheckIn: 'Back to your check-in',
   prayerTitle: 'Pray quietly',
 } as const;
 

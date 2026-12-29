@@ -5,5 +5,7 @@ import { ScriptureScreen } from '@/features/scripture/ScriptureScreen';
 export default function ScriptureRoute() {
   const router = useRouter();
 
-  return <ScriptureScreen onRead={() => router.navigate('/scripture/when-today-feels-heavy')} />;
+  return (
+    <ScriptureScreen onRead={(reading) => router.navigate({ pathname: '/scripture/[reading]', params: { reading } })} />
+  );
 }

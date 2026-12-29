@@ -13,11 +13,16 @@ export const checkInCopy = {
 
 export type CheckInChoice = (typeof checkInCopy.choices)[number]['id'];
 
+export function supportsBreathingPause(choice: string | undefined) {
+  return choice === 'anxious' || choice === 'overwhelmed';
+}
+
 export const responseCopy = {
   backLabel: 'Back to mood choices',
   translation: 'World English Bible',
   showPrayer: 'Read a short prayer',
   hidePrayer: 'Hide prayer',
+  breathe: 'Take a breathing pause',
 } as const;
 
 type CheckInResponse = {

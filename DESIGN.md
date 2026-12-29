@@ -37,9 +37,11 @@ Place the monthly mood calendar directly below the Reflect heading. Display one 
 
 Offer one short guided session with a filling capsule, inhale and exhale cues, and visible pause and stop controls. Keep the written cues available with Reduce Motion. Place an optional “Pray quietly” card below the controls. Rotate its prayer once per local day from a seven-prayer collection.
 
+Offer “Take a breathing pause” in the Anxious and Overwhelmed check-in responses. Use the same Breathe session and return to the originating response when the session ends or the user stops.
+
 ## Scripture
 
-Start with a featured devotional, “When today feels heavy.” Open the same reading from Scripture and the Home preview. The reading includes a Bible verse with attribution, a short reflection, a question, and an optional prayer.
+Start with a featured devotional, “When today feels heavy,” and a short list of additional readings. Open the same reading from Scripture and the Home preview. The reading includes a Bible verse with attribution, a short reflection, a question, and an optional prayer.
 
 ## Required signature UI
 ### GlassTabBar

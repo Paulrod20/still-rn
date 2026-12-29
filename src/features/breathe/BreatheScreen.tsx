@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
+import { ScreenBackButton } from '@/components/ui/ScreenBackButton';
 import { breatheCopy as copy } from '@/content/breathe';
 import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -13,7 +15,7 @@ import { getBreathFrame } from './breathingTimeline';
 import { prayerForDay } from './prayerForDay';
 import { useBreathingSession } from './useBreathingSession';
 
-export function BreatheScreen() {
+export function BreatheScreen({ onReturnToCheckIn }: { onReturnToCheckIn?: () => void }) {
   const { theme: { colors } } = useTheme();
   const { day } = useTodayCheckIn();
   const [showPrayer, setShowPrayer] = useState(false);
@@ -27,9 +29,19 @@ export function BreatheScreen() {
     : status === 'complete' ? copy.restart
     : copy.start;
 
+  useFocusEffect(useCallback(() => {
+    if (status === 'complete') onReturnToCheckIn?.();
+  }, [onReturnToCheckIn, status]));
+
+  function stopSession() {
+    stop();
+    onReturnToCheckIn?.();
+  }
+
   return (
     <Screen>
       <View style={styles.content}>
+        {onReturnToCheckIn && <ScreenBackButton label={copy.backToCheckIn} onPress={stopSession} />}
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{copy.title}</Text>
           <Text style={[styles.instruction, { color: colors.textMuted }]}>{copy.instruction}</Text>
@@ -54,7 +66,7 @@ export function BreatheScreen() {
           {inSession && (
             <Pressable
               accessibilityRole="button"
-              onPress={stop}
+              onPress={stopSession}
               style={({ pressed }) => [
                 styles.button,
                 styles.stop,

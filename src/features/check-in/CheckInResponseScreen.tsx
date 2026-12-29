@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { OutlineIcon } from '@/components/ui/OutlineIcon';
 import { checkInResponses, responseCopy, saveTodayCopy, type CheckInChoice } from '@/content/checkIn';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
@@ -13,9 +14,10 @@ type CheckInResponseScreenProps = {
   choice: CheckInChoice;
   onBack: () => void;
   onHome: () => void;
+  onBreathe?: () => void;
 };
 
-export function CheckInResponseScreen({ choice, onBack, onHome }: CheckInResponseScreenProps) {
+export function CheckInResponseScreen({ choice, onBack, onHome, onBreathe }: CheckInResponseScreenProps) {
   const { theme: { colors } } = useTheme();
   const { savedChoice } = useTodayCheckIn();
   const [showPrayer, setShowPrayer] = useState(false);
@@ -27,6 +29,23 @@ export function CheckInResponseScreen({ choice, onBack, onHome }: CheckInRespons
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
         <Text style={[styles.body, { color: colors.textMuted }]}>{encouragement}</Text>
       </View>
+
+      {onBreathe && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onBreathe}
+          style={({ pressed }) => [
+            styles.breatheAction,
+            { borderColor: colors.border },
+            pressed && styles.pressed,
+          ]}>
+          <OutlineIcon name="breathe" size={20} />
+          <Text style={[styles.breatheLabel, { color: colors.text }]}>{responseCopy.breathe}</Text>
+          <View style={I18nManager.isRTL && styles.reversed}>
+            <OutlineIcon name="chevron" size={16} />
+          </View>
+        </Pressable>
+      )}
 
       <View style={[styles.verseCard, { backgroundColor: colors.surface }]}>
         <Text style={[styles.verse, { color: colors.text }]}>“{verse.text}”</Text>
@@ -69,6 +88,17 @@ const styles = StyleSheet.create({
   intro: { gap: spacing.md },
   title: { fontSize: 30, fontWeight: '600' },
   body: { fontSize: 17, lineHeight: 25 },
+  breatheAction: {
+    minHeight: 52,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: spacing.md,
+    gap: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  breatheLabel: { flex: 1, fontSize: 16, fontWeight: '600' },
+  reversed: { transform: [{ rotate: '180deg' }] },
   verseCard: { borderRadius: 16, padding: spacing.lg, gap: spacing.md },
   verse: { fontSize: 20, lineHeight: 29 },
   reference: { fontSize: 14, fontWeight: '600' },

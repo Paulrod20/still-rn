@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
-import { checkInCopy } from '@/content/checkIn';
+import { checkInCopy, supportsBreathingPause } from '@/content/checkIn';
 import { CheckInResponseScreen } from '@/features/check-in/CheckInResponseScreen';
 
 export default function CheckInResponseRoute() {
@@ -10,12 +10,17 @@ export default function CheckInResponseRoute() {
 
   if (!choice) return <Redirect href="/check-in" />;
 
+  const onBreathe = supportsBreathingPause(choice.id)
+    ? () => router.navigate({ pathname: '/check-in/breathe', params: { mood: choice.id } })
+    : undefined;
+
   return (
     <CheckInResponseScreen
       key={choice.id}
       choice={choice.id}
       onBack={() => router.dismissTo('/check-in')}
       onHome={() => router.dismissTo('/')}
+      onBreathe={onBreathe}
     />
   );
 }

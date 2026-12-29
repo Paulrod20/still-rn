@@ -6,7 +6,7 @@ import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
 import { checkInCopy, checkInResponses } from '@/content/checkIn';
 import { homeCopy } from '@/content/home';
-import { scriptureCopy } from '@/content/scripture';
+import { featuredDevotional, scriptureCopy } from '@/content/scripture';
 import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
 import { DevotionalCard } from '@/features/scripture/DevotionalCard';
 import type { ThemeColors } from '@/theme/colors';
@@ -68,8 +68,9 @@ export function HomeScreen() {
         </View>
 
         <DevotionalCard
+          devotional={featuredDevotional}
           label={scriptureCopy.preview}
-          onPress={() => router.navigate('/scripture/when-today-feels-heavy')}
+          onPress={() => router.navigate({ pathname: '/scripture/[reading]', params: { reading: featuredDevotional.id } })}
         />
       </View>
     </Screen>

@@ -1,11 +1,17 @@
 import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
-import { featuredDevotional } from '@/content/scripture';
+import type { Devotional } from '@/content/scripture';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
-export function DevotionalCard({ label, onPress }: { label: string; onPress: () => void }) {
+type DevotionalCardProps = {
+  devotional: Devotional;
+  label: string;
+  onPress: () => void;
+};
+
+export function DevotionalCard({ devotional, label, onPress }: DevotionalCardProps) {
   const { theme: { colors } } = useTheme();
 
   return (
@@ -24,8 +30,8 @@ export function DevotionalCard({ label, onPress }: { label: string; onPress: () 
           <OutlineIcon name="chevron" size={16} />
         </View>
       </View>
-      <Text style={[styles.title, { color: colors.text }]}>{featuredDevotional.title}</Text>
-      <Text style={[styles.summary, { color: colors.textMuted }]}>{featuredDevotional.summary}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{devotional.title}</Text>
+      <Text style={[styles.summary, { color: colors.textMuted }]}>{devotional.summary}</Text>
     </Pressable>
   );
 }

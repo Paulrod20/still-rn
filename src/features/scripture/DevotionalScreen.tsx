@@ -4,14 +4,14 @@ import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
 import { ScreenBackButton } from '@/components/ui/ScreenBackButton';
-import { featuredDevotional, scriptureCopy as copy } from '@/content/scripture';
+import { scriptureCopy as copy, type Devotional } from '@/content/scripture';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
-export function DevotionalScreen({ onBack }: { onBack: () => void }) {
+export function DevotionalScreen({ devotional, onBack }: { devotional: Devotional; onBack: () => void }) {
   const { theme: { colors } } = useTheme();
   const [showPrayer, setShowPrayer] = useState(false);
-  const { title, verse, reflection, question, prayer } = featuredDevotional;
+  const { title, verse, reflection, question, prayer } = devotional;
 
   return (
     <Screen>

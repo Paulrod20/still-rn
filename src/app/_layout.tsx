@@ -26,8 +26,9 @@ function AppNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="check-in/index" />
         <Stack.Screen name="check-in/[mood]" />
+        <Stack.Screen name="check-in/breathe" />
         <Stack.Screen name="reflect/history" />
-        <Stack.Screen name="scripture/when-today-feels-heavy" />
+        <Stack.Screen name="scripture/[reading]" />
       </Stack>
     </NavigationThemeProvider>
   );
