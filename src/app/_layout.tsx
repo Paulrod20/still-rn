@@ -28,6 +28,7 @@ function AppNavigator() {
         <Stack.Screen name="check-in/[mood]" />
         <Stack.Screen name="check-in/breathe" />
         <Stack.Screen name="reflect/history" />
+        <Stack.Screen name="reflect/entry" />
         <Stack.Screen name="scripture/[reading]" />
       </Stack>
     </NavigationThemeProvider>

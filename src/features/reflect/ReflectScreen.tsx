@@ -14,6 +14,7 @@ import { spacing } from '@/theme/spacing';
 
 import { calendarWeeks } from './calendarDays';
 import { RecentCheckIns } from './RecentCheckIns';
+import { ReflectionsSection } from './ReflectionsSection';
 
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
@@ -279,6 +280,7 @@ export function ReflectScreen() {
         )}
 
         <RecentCheckIns today={day} lastRemoval={lastRemoval} />
+        <ReflectionsSection />
       </View>
     </Screen>
   );

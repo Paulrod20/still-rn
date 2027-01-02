@@ -1,7 +1,7 @@
 import { BlurTargetView } from 'expo-blur';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState, type ComponentRef, type PropsWithChildren } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabBarScroll } from '@/hooks/useTabBarScroll';
@@ -11,9 +11,9 @@ import { spacing } from '@/theme/spacing';
 import { StatusBarFade } from './StatusBarFade';
 import { tabBarLayout, useTabBarLayout } from './TabBarLayout';
 
-type ScreenProps = PropsWithChildren<{ minScrollDistance?: number }>;
+type ScreenProps = PropsWithChildren<{ minScrollDistance?: number; keyboardAware?: boolean }>;
 
-export function Screen({ children, minScrollDistance = 0 }: ScreenProps) {
+export function Screen({ children, minScrollDistance = 0, keyboardAware = false }: ScreenProps) {
   const { theme: { colors } } = useTheme();
   const insets = useSafeAreaInsets();
   const [viewportHeight, setViewportHeight] = useState(0);
@@ -38,30 +38,43 @@ export function Screen({ children, minScrollDistance = 0 }: ScreenProps) {
     ? viewportHeight + minScrollDistance
     : undefined;
 
+  const scrollView = (
+    <ScrollView
+      contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustsScrollIndicatorInsets={false}
+      keyboardShouldPersistTaps={keyboardAware ? 'handled' : undefined}
+      onLayout={minScrollDistance > 0 ? (event) => setViewportHeight(event.nativeEvent.layout.height) : undefined}
+      onScroll={setCollapsed ? onScroll : undefined}
+      scrollEventThrottle={16}
+      contentContainerStyle={{
+        minHeight: minContentHeight,
+        paddingTop: insets.top + spacing.lg,
+        paddingBottom,
+        paddingLeft: insets.left + spacing.xl,
+        paddingRight: insets.right + spacing.xl,
+      }}
+      scrollIndicatorInsets={{
+        top: insets.top,
+        bottom: paddingBottom,
+        left: insets.left,
+        right: insets.right,
+      }}>
+      {children}
+    </ScrollView>
+  );
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Backdrop ref={target} style={styles.screen}>
-        <ScrollView
-          contentInsetAdjustmentBehavior="never"
-          automaticallyAdjustsScrollIndicatorInsets={false}
-          onLayout={minScrollDistance > 0 ? (event) => setViewportHeight(event.nativeEvent.layout.height) : undefined}
-          onScroll={setCollapsed ? onScroll : undefined}
-          scrollEventThrottle={16}
-          contentContainerStyle={{
-            minHeight: minContentHeight,
-            paddingTop: insets.top + spacing.lg,
-            paddingBottom,
-            paddingLeft: insets.left + spacing.xl,
-            paddingRight: insets.right + spacing.xl,
-          }}
-          scrollIndicatorInsets={{
-            top: insets.top,
-            bottom: paddingBottom,
-            left: insets.left,
-            right: insets.right,
-          }}>
-          {children}
-        </ScrollView>
+        {keyboardAware ? (
+          <KeyboardAvoidingView
+            style={styles.screen}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+            {scrollView}
+          </KeyboardAvoidingView>
+        ) : (
+          scrollView
+        )}
       </Backdrop>
       <StatusBarFade inset={insets.top} />
     </View>
