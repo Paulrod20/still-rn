@@ -20,9 +20,13 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
 
 export function ReflectScreen() {
   const { mode, theme: { colors } } = useTheme();
-  const { day } = useTodayCheckIn();
+  const { day, removeCheckIn } = useTodayCheckIn();
   const [month, setMonth] = useState(() => new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeFailed, setRemoveFailed] = useState(false);
+  const [lastRemoval, setLastRemoval] = useState<{ id: number; day: string } | null>(null);
   const [result, setResult] = useState<{ month: string; attempt: number; entries: MonthCheckIns | null }>();
   const [retry, setRetry] = useState(0);
   const monthId = localDay(month).slice(0, 7);
@@ -43,12 +47,44 @@ export function ReflectScreen() {
     return () => { active = false; };
   }, [monthId, retry]));
 
+  function selectDate(date: Date | null) {
+    if (removing) return;
+    setSelectedDate(date);
+    setConfirmingRemove(false);
+    setRemoveFailed(false);
+  }
+
   function moveMonth(offset: number) {
+    if (removing) return;
     setMonth((current) => {
       const next = new Date(current.getFullYear(), current.getMonth() + offset, 1);
       return localDay(next).slice(0, 7) <= day.slice(0, 7) ? next : current;
     });
+    selectDate(null);
+  }
+
+  async function handleConfirmRemove() {
+    if (!selectedDate || removing) return;
+
+    const targetDay = localDay(selectedDate);
+    setRemoving(true);
+    setRemoveFailed(false);
+    const updatedEntries = await removeCheckIn(targetDay);
+    setRemoving(false);
+
+    if (!updatedEntries) {
+      setRemoveFailed(true);
+      return;
+    }
+
+    setConfirmingRemove(false);
     setSelectedDate(null);
+    setResult((current) =>
+      current && current.month === targetDay.slice(0, 7)
+        ? { ...current, entries: updatedEntries }
+        : current,
+    );
+    setLastRemoval((previous) => ({ id: (previous?.id ?? 0) + 1, day: targetDay }));
   }
 
   const selectedChoice = selectedDate ? entries?.[localDay(selectedDate)] : undefined;
@@ -124,7 +160,7 @@ export function ReflectScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`${dateFormat.format(date)}, ${mood.label}`}
                     accessibilityState={{ selected }}
-                    onPress={() => setSelectedDate(date)}
+                    onPress={() => selectDate(date)}
                     style={({ pressed }) => [
                       styles.cell,
                       {
@@ -162,6 +198,68 @@ export function ReflectScreen() {
             <Text style={[styles.caption, { color: colors.textMuted }]}>
               {verse.reference} ({responseCopy.translation})
             </Text>
+
+            <View style={[styles.removeSection, { borderColor: colors.border }]}>
+              {confirmingRemove ? (
+                <View style={styles.confirmBox}>
+                  <Text accessibilityLiveRegion="polite" style={[styles.confirmPrompt, { color: colors.text }]}>
+                    {copy.confirmRemovePrompt}
+                  </Text>
+                  <View style={styles.confirmActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: removing }}
+                      disabled={removing}
+                      onPress={() => {
+                        setConfirmingRemove(false);
+                        setRemoveFailed(false);
+                      }}
+                      style={({ pressed }) => [
+                        styles.actionButton,
+                        styles.outlineButton,
+                        { borderColor: colors.border },
+                        (pressed || removing) && styles.dimmed,
+                      ]}>
+                      <Text style={[styles.actionLabel, { color: colors.text }]}>{copy.cancelRemove}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: removing, busy: removing }}
+                      disabled={removing}
+                      onPress={handleConfirmRemove}
+                      style={({ pressed }) => [
+                        styles.actionButton,
+                        { backgroundColor: colors.primary },
+                        (pressed || removing) && styles.dimmed,
+                      ]}>
+                      <Text style={[styles.actionLabel, { color: colors.onPrimary }]}>
+                        {removing ? copy.removing : copy.confirmRemove}
+                      </Text>
+                    </Pressable>
+                  </View>
+                  {removeFailed && (
+                    <Text accessibilityRole="alert" style={[styles.caption, { color: colors.textMuted }]}>
+                      {copy.removeError}
+                    </Text>
+                  )}
+                </View>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setConfirmingRemove(true);
+                    setRemoveFailed(false);
+                  }}
+                  style={({ pressed }) => [
+                    styles.removeTrigger,
+                    styles.outlineButton,
+                    { borderColor: colors.border },
+                    pressed && styles.dimmed,
+                  ]}>
+                  <Text style={[styles.actionLabel, { color: colors.text }]}>{copy.remove}</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         ) : (
           <Text accessibilityLiveRegion="polite" style={[styles.caption, { color: colors.textMuted }]}>
@@ -180,7 +278,7 @@ export function ReflectScreen() {
           </Pressable>
         )}
 
-        <RecentCheckIns today={day} />
+        <RecentCheckIns today={day} lastRemoval={lastRemoval} />
       </View>
     </Screen>
   );
@@ -220,6 +318,33 @@ const styles = StyleSheet.create({
   detail: { borderRadius: 16, padding: spacing.lg, gap: spacing.sm },
   detailTitle: { fontSize: 18, fontWeight: '600' },
   verse: { fontSize: 18 },
+  removeSection: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: spacing.xs,
+    paddingTop: spacing.md,
+  },
+  removeTrigger: {
+    alignSelf: 'flex-start',
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 14,
+    justifyContent: 'center',
+  },
+  confirmBox: { gap: spacing.sm },
+  confirmPrompt: { fontSize: 15, fontWeight: '600' },
+  confirmActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actionButton: {
+    flex: 1,
+    minWidth: 112,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 14,
+    justifyContent: 'center',
+  },
+  outlineButton: { borderWidth: 1 },
+  actionLabel: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   retry: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 48 },
   dimmed: { opacity: 0.5 },
 });

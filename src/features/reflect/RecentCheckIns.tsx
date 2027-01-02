@@ -12,20 +12,46 @@ import { spacing } from '@/theme/spacing';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
-export function RecentCheckIns({ today }: { today: string }) {
+type RecentCheckInRemoval = { id: number; day: string };
+
+export function RecentCheckIns({
+  today,
+  lastRemoval = null,
+}: {
+  today: string;
+  lastRemoval?: RecentCheckInRemoval | null;
+}) {
   const { mode, theme: { colors } } = useTheme();
-  const [entries, setEntries] = useState<DailyCheckIn[] | null>();
+  const [result, setResult] = useState<{ removalId: number; entries: DailyCheckIn[] | null }>();
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+  const [appliedRemovalId, setAppliedRemovalId] = useState(0);
+  const removalId = lastRemoval?.id ?? 0;
+
+  if (lastRemoval && lastRemoval.id !== appliedRemovalId) {
+    setAppliedRemovalId(lastRemoval.id);
+    setResult((current) =>
+      current?.entries
+        ? { ...current, entries: current.entries.filter(({ day }) => day !== lastRemoval.day) }
+        : current,
+    );
+    if (expandedDay === lastRemoval.day) setExpandedDay(null);
+  }
+
+  const entries = result?.entries;
 
   useFocusEffect(useCallback(() => {
     let active = true;
 
     readRecentCheckIns(today)
-      .then((recent) => { if (active) setEntries(recent); })
-      .catch(() => { if (active) setEntries(null); });
+      .then((recent) => {
+        if (!active) return;
+        setResult({ removalId, entries: recent });
+        setExpandedDay((current) => (current && recent.some(({ day }) => day === current) ? current : null));
+      })
+      .catch(() => { if (active) setResult({ removalId, entries: null }); });
 
     return () => { active = false; };
-  }, [today]));
+  }, [removalId, today]));
 
   if (entries === undefined || entries?.length === 0) return null;
 

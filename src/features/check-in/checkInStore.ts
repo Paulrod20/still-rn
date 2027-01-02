@@ -108,3 +108,18 @@ export async function writeCheckIn(entry: DailyCheckIn) {
   entries[entry.day] = entry.choice;
   await SecureStore.setItemAsync(monthKey(month), JSON.stringify(entries), storageOptions);
 }
+
+export async function deleteCheckIn(day: string): Promise<MonthCheckIns> {
+  const month = day.slice(0, 7);
+  const entries = await readCheckInMonth(month);
+  if (!(day in entries)) return entries;
+
+  const nextEntries: MonthCheckIns = { ...entries };
+  delete nextEntries[day];
+  if (Object.keys(nextEntries).length === 0) {
+    await SecureStore.deleteItemAsync(monthKey(month), storageOptions);
+  } else {
+    await SecureStore.setItemAsync(monthKey(month), JSON.stringify(nextEntries), storageOptions);
+  }
+  return nextEntries;
+}

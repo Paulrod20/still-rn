@@ -3,7 +3,14 @@ import { AppState } from 'react-native';
 
 import type { CheckInChoice } from '@/content/checkIn';
 
-import { localDay, readCheckIn, writeCheckIn, type DailyCheckIn } from './checkInStore';
+import {
+  deleteCheckIn,
+  localDay,
+  readCheckIn,
+  writeCheckIn,
+  type DailyCheckIn,
+  type MonthCheckIns,
+} from './checkInStore';
 
 type TodayCheckIn = {
   day: string;
@@ -12,6 +19,7 @@ type TodayCheckIn = {
   canSave: boolean;
   saving: boolean;
   saveToday: (choice: CheckInChoice) => Promise<boolean>;
+  removeCheckIn: (targetDay: string) => Promise<MonthCheckIns | null>;
 };
 
 const TodayCheckInContext = createContext<TodayCheckIn | null>(null);
@@ -22,7 +30,11 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const writeInFlight = useRef(false);
-  const completedWrites = useRef(0);
+  const completedWritesByDay = useRef(new Map<string, number>());
+
+  function recordWriteForDay(targetDay: string) {
+    completedWritesByDay.current.set(targetDay, (completedWritesByDay.current.get(targetDay) ?? 0) + 1);
+  }
 
   useEffect(() => {
     let midnightTimer: ReturnType<typeof setTimeout>;
@@ -47,10 +59,12 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
-    const writesAtStart = completedWrites.current;
+    const writesAtStart = completedWritesByDay.current.get(day) ?? 0;
     readCheckIn(day)
       .then((storedEntry) => {
-        if (active && completedWrites.current === writesAtStart) setEntry(storedEntry);
+        if (active && (completedWritesByDay.current.get(day) ?? 0) === writesAtStart) {
+          setEntry(storedEntry);
+        }
       })
       .catch(() => {
         // A failed read does not replace the current in-memory entry.
@@ -70,12 +84,30 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
     const nextEntry = { day: localDay(new Date()), choice };
     try {
       await writeCheckIn(nextEntry);
-      completedWrites.current += 1;
+      recordWriteForDay(nextEntry.day);
       setEntry(nextEntry);
       setDay(localDay(new Date()));
       return true;
     } catch {
       return false;
+    } finally {
+      writeInFlight.current = false;
+      setSaving(false);
+    }
+  }
+
+  async function removeCheckIn(targetDay: string): Promise<MonthCheckIns | null> {
+    if (writeInFlight.current) return null;
+
+    writeInFlight.current = true;
+    setSaving(true);
+    try {
+      const updatedMonth = await deleteCheckIn(targetDay);
+      recordWriteForDay(targetDay);
+      setEntry((current) => (current?.day === targetDay ? null : current));
+      return updatedMonth;
+    } catch {
+      return null;
     } finally {
       writeInFlight.current = false;
       setSaving(false);
@@ -90,6 +122,7 @@ export function TodayCheckInProvider({ children }: PropsWithChildren) {
       canSave: loaded && !saving,
       saving,
       saveToday,
+      removeCheckIn,
     }}>
       {children}
     </TodayCheckInContext.Provider>

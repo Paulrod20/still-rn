@@ -8,6 +8,12 @@ export const reflectCopy = {
   error: 'Mood history could not be loaded.',
   retry: 'Try again',
   select: 'Tap a saved day to see its mood and verse.',
+  remove: 'Remove check-in',
+  confirmRemovePrompt: 'Remove this saved check-in?',
+  confirmRemove: 'Remove',
+  cancelRemove: 'Cancel',
+  removing: 'Removing…',
+  removeError: 'This check-in could not be removed. Please try again.',
   recent: 'Recent check-ins',
   recentError: 'Recent check-ins could not be loaded.',
 } as const;
