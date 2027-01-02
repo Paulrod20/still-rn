@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
-import { checkInResponses, responseCopy, saveTodayCopy, type CheckInChoice } from '@/content/checkIn';
+import { checkInResponsePools, responseCopy, saveTodayCopy, type CheckInChoice } from '@/content/checkIn';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 import { CheckInPage } from './CheckInPage';
+import { checkInResponseForDay } from './responseForDay';
 import { SaveToday } from './SaveToday';
 import { useTodayCheckIn } from './TodayCheckInProvider';
 
@@ -19,13 +20,21 @@ type CheckInResponseScreenProps = {
 
 export function CheckInResponseScreen({ choice, onBack, onHome, onBreathe }: CheckInResponseScreenProps) {
   const { theme: { colors } } = useTheme();
-  const { savedChoice } = useTodayCheckIn();
-  const [showPrayer, setShowPrayer] = useState(false);
-  const { title, encouragement, verse, prayer } = checkInResponses[choice];
+  const { day, savedChoice } = useTodayCheckIn();
+  const [view, setView] = useState({ choice, day, offset: 0, showPrayer: false });
+  const sameContext = view.choice === choice && view.day === day;
+  const offset = sameContext ? view.offset : 0;
+  const showPrayer = sameContext ? view.showPrayer : false;
+  const hasMoreReflections = checkInResponsePools[choice].length > 1;
+  const { title, encouragement, verse, prayer } = checkInResponseForDay(choice, day, offset);
+
+  function showAnotherReflection() {
+    setView({ choice, day, offset: offset + 1, showPrayer: false });
+  }
 
   return (
     <CheckInPage backLabel={responseCopy.backLabel} onBack={onBack}>
-      <View style={styles.intro}>
+      <View accessibilityLiveRegion="polite" style={styles.intro}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
         <Text style={[styles.body, { color: colors.textMuted }]}>{encouragement}</Text>
       </View>
@@ -53,19 +62,31 @@ export function CheckInResponseScreen({ choice, onBack, onHome, onBreathe }: Che
       </View>
 
       <View style={styles.prayerSection}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: showPrayer }}
-          onPress={() => setShowPrayer((current) => !current)}
-          style={({ pressed }) => [
-            styles.prayerToggle,
-            { borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}>
-          <Text style={[styles.prayerLabel, { color: colors.text }]}>
-            {showPrayer ? responseCopy.hidePrayer : responseCopy.showPrayer}
-          </Text>
-        </Pressable>
+        <View style={styles.secondaryActions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showPrayer }}
+            onPress={() => setView({ choice, day, offset, showPrayer: !showPrayer })}
+            style={({ pressed }) => [
+              styles.prayerToggle,
+              { borderColor: colors.border },
+              pressed && styles.pressed,
+            ]}>
+            <Text style={[styles.prayerLabel, { color: colors.text }]}>
+              {showPrayer ? responseCopy.hidePrayer : responseCopy.showPrayer}
+            </Text>
+          </Pressable>
+          {hasMoreReflections && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={showAnotherReflection}
+              style={({ pressed }) => [styles.anotherButton, pressed && styles.pressed]}>
+              <Text style={[styles.anotherLabel, { color: colors.textMuted }]}>
+                {responseCopy.anotherReflection}
+              </Text>
+            </Pressable>
+          )}
+        </View>
         {showPrayer && <Text style={[styles.body, { color: colors.textMuted }]}>{prayer}</Text>}
       </View>
 
@@ -103,6 +124,7 @@ const styles = StyleSheet.create({
   verse: { fontSize: 20, lineHeight: 29 },
   reference: { fontSize: 14, fontWeight: '600' },
   prayerSection: { gap: spacing.md },
+  secondaryActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.md },
   prayerToggle: {
     alignSelf: 'flex-start',
     minHeight: 48,
@@ -113,6 +135,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   prayerLabel: { fontSize: 16, fontWeight: '600' },
+  anotherButton: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
+  },
+  anotherLabel: { fontSize: 15, fontWeight: '600' },
   actions: { gap: spacing.xs },
   changeMood: {
     alignSelf: 'flex-start',

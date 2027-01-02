@@ -1,14 +1,19 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
-import { featuredDevotional, moreDevotionals, scriptureCopy as copy } from '@/content/scripture';
+import { devotionals, scriptureCopy as copy } from '@/content/scripture';
+import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
 
 import { DevotionalCard } from './DevotionalCard';
+import { devotionalForDay } from './devotionalForDay';
 
 export function ScriptureScreen({ onRead }: { onRead: (id: string) => void }) {
   const { theme: { colors } } = useTheme();
+  const { day } = useTodayCheckIn();
+  const todayDevotional = devotionalForDay(day);
+  const otherDevotionals = devotionals.filter(({ id }) => id !== todayDevotional.id);
 
   return (
     <Screen>
@@ -18,14 +23,14 @@ export function ScriptureScreen({ onRead }: { onRead: (id: string) => void }) {
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>{copy.subtitle}</Text>
         </View>
         <DevotionalCard
-          devotional={featuredDevotional}
+          devotional={todayDevotional}
           label={copy.featured}
-          onPress={() => onRead(featuredDevotional.id)}
+          onPress={() => onRead(todayDevotional.id)}
         />
 
         <View style={styles.readings}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, { color: colors.text }]}>{copy.more}</Text>
-          {moreDevotionals.map((devotional) => (
+          {otherDevotionals.map((devotional) => (
             <DevotionalCard
               key={devotional.id}
               devotional={devotional}

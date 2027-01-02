@@ -4,9 +4,10 @@ import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
-import { checkInCopy, checkInResponses, responseCopy } from '@/content/checkIn';
+import { checkInCopy, responseCopy } from '@/content/checkIn';
 import { reflectCopy as copy } from '@/content/reflect';
 import { localDay, readCheckInMonth, type MonthCheckIns } from '@/features/check-in/checkInStore';
+import { checkInResponseForDay } from '@/features/check-in/responseForDay';
 import { useTodayCheckIn } from '@/features/check-in/TodayCheckInProvider';
 import { moodColors } from '@/theme/moodColors';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -90,7 +91,9 @@ export function ReflectScreen() {
 
   const selectedChoice = selectedDate ? entries?.[localDay(selectedDate)] : undefined;
   const selectedMood = checkInCopy.choices.find(({ id }) => id === selectedChoice);
-  const verse = selectedMood ? checkInResponses[selectedMood.id].verse : undefined;
+  const verse = selectedDate && selectedMood
+    ? checkInResponseForDay(selectedMood.id, localDay(selectedDate)).verse
+    : undefined;
   const monthMoods = new Set(Object.values(entries ?? {}));
 
   return (

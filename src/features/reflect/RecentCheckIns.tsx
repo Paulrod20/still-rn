@@ -3,9 +3,10 @@ import { useCallback, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { OutlineIcon } from '@/components/ui/OutlineIcon';
-import { checkInCopy, checkInResponses, responseCopy } from '@/content/checkIn';
+import { checkInCopy, responseCopy } from '@/content/checkIn';
 import { reflectCopy as copy } from '@/content/reflect';
 import { dateFromLocalDay, readRecentCheckIns, type DailyCheckIn } from '@/features/check-in/checkInStore';
+import { checkInResponseForDay } from '@/features/check-in/responseForDay';
 import { moodColors } from '@/theme/moodColors';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/spacing';
@@ -67,7 +68,7 @@ export function RecentCheckIns({
         if (!mood) return null;
 
         const date = dateFormat.format(dateFromLocalDay(day));
-        const { verse } = checkInResponses[choice];
+        const { verse } = checkInResponseForDay(choice, day);
         const expanded = expandedDay === day;
 
         return (
